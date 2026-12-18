@@ -2,6 +2,18 @@
 
 Help a ranger recover an amber seed, survey the river gauges, and retrieve a pouch from a drifting log. Forest Relay runs locally in your browser. Play with the keyboard or use the IsaacLab controller to walk to clicked destinations. The learned controller builds on [Generative Pretrained Controllers](https://arxiv.org/abs/2606.29148).
 
+## Gameplay
+
+### GPC click-to-move
+
+![The IsaacLab GPC controller walks the character across the footbridge and steps over a fallen log.](docs/gameplay/gpc.gif)
+
+The log segment uses the log step-on adapter from the [crossing training recipe](training/README.md).
+
+### WASD keyboard controls
+
+![The player crosses the footbridge with WASD and presses Space to jump over a fallen log.](docs/gameplay/wasd.gif)
+
 ## Quick start
 
 Install Node.js 20.19+ on the 20.x line or Node.js 22.12+, with npm, and Python 3.11 or later. Use a browser with WebGL 2. Run these commands from the repository root in Bash to play with the keyboard.
