@@ -1,0 +1,85 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font: 17px/1.5 system-ui, sans-serif; color: #f5f2dc; background: #172b26; }
+body { margin: 0; overflow: hidden; }
+#game, #game canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#game canvas { cursor: grab; }
+#game canvas:active { cursor: grabbing; }
+.masthead, #diagnostics, #guide, .bottom-hud { position: fixed; pointer-events: none; }
+button, summary { pointer-events: auto; }
+.masthead { top: 1.5rem; left: 1.75rem; }
+.eyebrow { color:#ead18c; letter-spacing: .19em; font: 700 .68rem/1.4 system-ui, sans-serif; margin: 0; }
+p { margin: 0; }
+.bottom-hud {
+  inset: auto .5rem max(.5rem, env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .5rem;
+}
+.interaction { width: min(28rem, 100%); text-align: center; display: grid; gap: .3rem; }
+#dialogue, #prompt, #notice { margin: 0 auto; padding: .65rem 1rem; }
+#prompt, #notice { width: fit-content; }
+#dialogue { width: 100%; text-align: left; }
+#dialogue-text { margin-top: .3rem; }
+footer {
+  width: max-content; max-width: 100%; padding: .25rem .5rem;
+  display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+  gap: .25rem .55rem; font-size: .8rem; line-height: 1.25;
+}
+footer > span, footer > label { display: inline-flex; align-items: center; gap: .25rem; }
+kbd { display: inline-block; min-width: 1.35em; padding: 0 .28em; border: 1px solid #ffe9a888; border-radius: .2em; text-align: center; color: #ffe9a8; background: #0003; }
+.error { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: min(30rem, 90vw); padding: 1rem; text-align: center; }
+[hidden] { display: none !important; }
+:root {
+  --wood: #6b4a2b;
+  --wood-dark: #3f2a17;
+  --wood-light: #9a7142;
+  --cream: #fff1cf;
+  --gold: #f4c95d;
+  --sign-font: "Rockwell", "Roboto Slab", Georgia, serif;
+}
+.masthead, footer, #diagnostics, #guide, #dialogue, #prompt, #notice {
+  color: var(--cream); border: 3px solid var(--wood-dark); border-radius: .5rem;
+  background:
+    repeating-linear-gradient(90deg, #0000 0 38px, #0003 38px 40px),
+    repeating-linear-gradient(180deg, #ffffff10 0 2px, #0000 2px 7px),
+    linear-gradient(180deg, var(--wood-light), var(--wood) 45%, var(--wood-dark));
+  box-shadow: inset 0 2px 0 #ffffff30, inset 0 -3px 0 #0005, 0 4px 12px #0007;
+}
+.masthead { padding: .6rem 1rem .7rem; max-width: min(34rem, calc(100vw - 3.5rem)); text-shadow: 0 1px 2px #000b; }
+.masthead h1 {
+  font: 400 2rem/1 var(--sign-font);
+  letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin: 0 0 .25rem;
+  text-shadow: 0 -1px 0 #000b, 0 1px 0 #ffe8be24;
+}
+.masthead p { overflow-wrap: anywhere; }
+#navigation-status { font-weight: 700; }
+#navigation-status[data-state="failed"] { color: #ff9a8a; }
+#navigation-status[data-state="arrived"] { color: #b5f08a; }
+#navigation-status[data-state="moving"] { color: #ffd666; }
+.masthead button, footer button {
+  font: inherit; font-weight: 700; color: var(--cream); cursor: pointer; min-height: 2.5rem; padding: .3rem .8rem;
+  background: linear-gradient(180deg, #7d5a34, #4d3320); border: 2px solid var(--wood-dark); border-radius: .4rem;
+  box-shadow: inset 0 1px 0 #ffffff40, 0 2px 0 #0008;
+}
+footer button { min-height: 1.9rem; padding: .15rem .45rem; }
+.masthead button:hover, footer button:hover { background: linear-gradient(180deg, #98703f, #5e3f26); }
+.masthead button:active, footer button:active { transform: translateY(1px); }
+button:focus-visible, summary:focus-visible { outline: 3px solid #ffd666; outline-offset: 2px; }
+.masthead button + button { margin-left: .35rem; }
+#diagnostics { top: 1.5rem; right: 1.75rem; max-width: min(24rem, 60vw); padding: .3rem .6rem; font-size: .85rem; }
+#diagnostics summary, #guide summary { cursor: pointer; font-weight: 700; }
+#guide { top: 4.3rem; right: 1.75rem; max-width: min(24rem, 60vw); padding: .3rem .6rem; font-size: .85rem; pointer-events: auto; }
+#guide ul { margin: .4rem 0 .2rem; padding-left: 1.1rem; line-height: 1.45; }
+footer .volume input { width: 4.5rem; margin: 0; accent-color: var(--gold); pointer-events: auto; }
+#debug {
+  margin: .4rem 0 0; max-height: 40vh; overflow: auto; pointer-events: auto;
+  font: .75rem/1.5 ui-monospace, monospace; white-space: pre-wrap;
+}
+@media (max-width: 640px) {
+  .masthead { left: .5rem; top: .5rem; max-width: calc(100vw - 1rem); padding: .4rem .6rem; }
+  .masthead h1 { font-size: 1.35rem; }
+  .masthead button { min-height: 2.75rem; padding: .25rem .6rem; }
+  #diagnostics { top: auto; right: .5rem; bottom: 7rem; max-width: calc(100vw - 1rem); }
+  footer .control-hint { display: none; }
+}
+@media (pointer: coarse) {
+  footer button { min-height: 2.4rem; }
+}

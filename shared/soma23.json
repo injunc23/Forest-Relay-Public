@@ -1,0 +1,28 @@
+{
+  "rootHeight": 0.999,
+  "joints": [
+    ["Hips", null, [0, 0, 0]],
+    ["Spine1", "Hips", [0, 0.05, -0.0005]],
+    ["Spine2", "Spine1", [0, 0.0713, -0.0003]],
+    ["Chest", "Spine2", [0, 0.0755, -0.0082]],
+    ["Neck1", "Chest", [-0.0018, 0.2631, -0.0055]],
+    ["Neck2", "Neck1", [0, 0.0771, 0.023]],
+    ["Head", "Neck2", [0, 0.0613, 0.0195]],
+    ["RightShoulder", "Chest", [-0.0138, 0.2318, 0.0521]],
+    ["RightArm", "RightShoulder", [-0.1504, 0, -0.0555]],
+    ["RightForeArm", "RightArm", [-0.2874, 0, 0]],
+    ["RightHand", "RightForeArm", [-0.2713, 0, 0]],
+    ["LeftShoulder", "Chest", [0.0162, 0.2324, 0.0511]],
+    ["LeftArm", "LeftShoulder", [0.1492, 0, -0.055]],
+    ["LeftForeArm", "LeftArm", [0.2874, 0, 0]],
+    ["LeftHand", "LeftForeArm", [0.2709, 0, 0]],
+    ["RightLeg", "Hips", [-0.1005, -0.083, 0.0262]],
+    ["RightShin", "RightLeg", [0, -0.4336, -0.0081]],
+    ["RightFoot", "RightShin", [0, -0.4212, -0.0348]],
+    ["RightToeBase", "RightFoot", [0, -0.0508, 0.1328]],
+    ["LeftLeg", "Hips", [0.1004, -0.0843, 0.026]],
+    ["LeftShin", "LeftLeg", [0, -0.4322, -0.008]],
+    ["LeftFoot", "LeftShin", [0, -0.4216, -0.0348]],
+    ["LeftToeBase", "LeftFoot", [0, -0.0506, 0.1323]]
+  ]
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#172b26">
+    <link rel="icon" href="data:,">
+    <title>Forest Relay · CS174A</title>
+  </head>
+  <body>
+    <main id="game" aria-label="Forest Relay game"></main>
+    <header class="masthead">
+      <h1>Forest Relay</h1>
+      <p id="objective" aria-live="polite">Follow the trail to the ranger.</p>
+      <p id="navigation-status" role="status"></p>
+      <div class="actions">
+        <button id="navigate">Scripted playthrough</button>
+        <button id="cancel-navigation">Cancel route</button>
+      </div>
+    </header>
+    <details id="guide">
+      <summary>Trail guide</summary>
+      <ul>
+        <li>The <strong>footbridge</strong> is the only dry way across the river.</li>
+        <li>The <strong>amber seed</strong> glows by the roots of the large pine past the bridge.</li>
+        <li>The <strong>upstream gauge</strong> is west of the bridge on the starting bank. The <strong>downstream gauge</strong> is east of the bridge on the far bank.</li>
+        <li>Wait for the <strong>drifting log</strong> at the south-bank landing, east of the bridge. Jump to clear the log if it drifts into your path.</li>
+        <li><strong>Scripted playthrough</strong> walks you to the next task, but you still press <kbd>E</kbd> yourself.</li>
+      </ul>
+    </details>
+    <details id="diagnostics">
+      <summary>Field diagnostics</summary>
+      <pre id="debug" aria-label="Controller diagnostics"></pre>
+    </details>
+    <div class="bottom-hud">
+      <div class="interaction">
+        <p id="notice" role="status" hidden></p>
+        <section id="dialogue" aria-live="polite" hidden>
+          <p class="eyebrow" id="speaker">THE RANGER</p>
+          <p id="dialogue-text"></p>
+        </section>
+        <p id="prompt" hidden><kbd>E</kbd> <span id="prompt-text"></span></p>
+      </div>
+      <footer aria-label="Game controls">
+        <span id="move-controls"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> Move</span>
+        <span id="jump-control"><kbd>Space</kbd> Jump</span>
+        <span id="goal-control" hidden>Click a destination</span>
+        <span><kbd>E</kbd> Interact</span>
+        <span id="physics-control" hidden><kbd>T</kbd> IsaacLab physics</span>
+        <span class="control-hint">Drag / arrows to look</span>
+        <span role="group" aria-label="Camera zoom">
+          Zoom
+          <button id="zoom-out" aria-label="Zoom out">−</button>
+          <button id="zoom-in" aria-label="Zoom in">+</button>
+        </span>
+        <button id="camera-toggle">C · First person</button>
+        <button id="flyover-toggle">F · Flyover</button>
+        <button id="sound-toggle">M · Sound on</button>
+        <label class="volume">Volume <input id="volume" type="range" min="0" max="100" step="5" value="80" aria-label="Game volume"></label>
+        <span class="control-hint">Esc · Exit / cancel</span>
+      </footer>
+    </div>
+    <noscript>Forest Relay needs JavaScript and WebGL 2 to run.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
