@@ -1,4 +1,4 @@
-# Forest Relay · CS174A
+# Forest Relay · 
 
 Help a ranger recover an amber seed, survey the river gauges, and retrieve a pouch from a drifting log. Forest Relay runs locally in your browser. Play with the keyboard or use the IsaacLab controller to walk to clicked destinations. The learned controller builds on [Generative Pretrained Controllers](https://arxiv.org/abs/2606.29148).
 
@@ -149,4 +149,4 @@ See the [controller protocol](shared/protocol.md) for request and pose formats.
 
 ## Credits
 
-Forest Relay was built as a CS174A team project. The browser uses [Three.js](https://threejs.org/). The learned controller uses [NVIDIA ProtoMotions](https://github.com/NVlabs/ProtoMotions) and [Isaac Lab](https://github.com/isaac-sim/IsaacLab). The model downloads include the applicable upstream license and notice files.
+Forest Relay was built as a CS174A team project. 
