@@ -1,4 +1,4 @@
-# Forest Relay · 
+# Forest Relay 
 
 Help a ranger recover an amber seed, survey the river gauges, and retrieve a pouch from a drifting log. Forest Relay runs locally in your browser. Play with the keyboard or use the IsaacLab controller to walk to clicked destinations. The learned controller builds on [Generative Pretrained Controllers](https://arxiv.org/abs/2606.29148).
 
