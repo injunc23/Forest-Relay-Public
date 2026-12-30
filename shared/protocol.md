@@ -1,8 +1,8 @@
 # Forest Relay controller protocol
 
-The Python game process serves the frontend and `/api/controller` on the same HTTP origin. `GET /api/controller` reports the loaded controller in a JSON object such as `{"controller":"gpc_learned"}`. While simulating, the browser exchanges one request and response at a time at roughly 30 Hz.
+The Python game process serves the frontend and a WebSocket at `/api/controller` on the same origin. It rejects connections from other origins. Each frame holds one JSON message. On connection, the server names the loaded controller with a message such as `{"type":"controller","controller":"gpc_learned"}`.
 
-Send a JSON body to `POST /api/controller` with a per-page `client` ID (32 lowercase hexadecimal digits) and a `messages` array of up to 16 ordered game messages. An empty array polls for the latest pose. The response is an array of goal acknowledgements, errors, and the latest pose when available. The browser ignores duplicate poses by timestamp. Each client has its own synthetic controller. GPC serves one active session, which ends on a stop message or after three seconds without a poll.
+The server pushes each pose as soon as it is simulated, so network delay does not lower the pose rate. A connection that cannot keep up skips to the latest pose. Goal acknowledgements and errors are sent as they happen. The browser measures the round trip by sending `{"type":"ping"}` every second, which the server answers with `{"type":"pong"}`. Each connection has its own synthetic controller. GPC serves one active session, which ends on a stop message or when its connection closes.
 
 ## Coordinates and units
 

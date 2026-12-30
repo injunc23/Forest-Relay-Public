@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import replace
 import json
 import logging
@@ -10,6 +11,7 @@ import os
 from pathlib import Path
 import re
 from time import perf_counter
+from urllib.parse import urlsplit
 
 from aiohttp import web
 
@@ -20,7 +22,6 @@ from protocol import Command, Goal, Reset, Stop, parse_message
 
 HZ = 30
 INPUT_TIMEOUT = 0.3
-SESSION_TIMEOUT = 3
 API = "/api/controller"
 LOG = logging.getLogger(__name__)
 
@@ -29,7 +30,8 @@ class GameSession:
     def __init__(self, controller: BaseController, kind: str, now: float):
         self.controller = controller
         self.kind = kind
-        self.started = self.last_poll = now
+        self.started = now
+        self.changed = asyncio.Event()  # set when latest has something new to send
         self.session = self.sequence = self.goal_sequence = 0
         self.active = self.jump_pending = False
         self.command = Control()
@@ -86,11 +88,12 @@ class GameSession:
             LOG.exception("Controller failed during simulation")
             self.active = False
             self.latest = {"type": "error", "session": self.session, "message": "The simulation failed."}
+        self.changed.set()
 
 
 def create_app(build: Path, factory: Callable[[], BaseController], kind: str) -> web.Application:
-    app = web.Application(client_max_size=8192)
-    sessions = {}
+    app = web.Application()
+    sessions, sockets = set(), set()
 
     async def simulate(_app):
         clock = asyncio.get_running_loop().time
@@ -98,13 +101,11 @@ def create_app(build: Path, factory: Callable[[], BaseController], kind: str) ->
         async def tick():
             deadline = clock()
             while True:
-                # Let ready HTTP requests run between physics steps that miss their deadline.
+                # Let ready messages through between physics steps that miss their deadline.
                 await asyncio.sleep(max(0.001, deadline - clock()))
                 now = clock()
-                for client, session in list(sessions.items()):
-                    if now - session.last_poll > SESSION_TIMEOUT:
-                        del sessions[client]
-                    elif session.active:
+                for session in list(sessions):
+                    if session.active:
                         session.tick(now)
                 deadline = max(deadline + 1 / HZ, clock())
 
@@ -115,57 +116,74 @@ def create_app(build: Path, factory: Callable[[], BaseController], kind: str) ->
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
 
-    async def status(_request):
-        return web.json_response({"controller": kind}, headers={"Cache-Control": "no-store"})
-
-    async def exchange(request):
-        if request.content_type != "application/json":
-            raise web.HTTPUnsupportedMediaType()
-        try:
-            payload = await request.json()
-            client, messages = payload["client"], payload["messages"]
-            if not isinstance(client, str) or not re.fullmatch(r"[0-9a-f]{32}", client):
-                raise ValueError
-            if not isinstance(messages, list) or len(messages) > 16:
-                raise ValueError
-        except (ValueError, KeyError, TypeError, RecursionError):
-            raise web.HTTPBadRequest(text="Invalid controller request.") from None
-
-        now = asyncio.get_running_loop().time()
-        session = sessions.get(client)
-        replies = []
-        for raw in messages:
-            number = None
-            try:
-                message = parse_message(raw)
-                number = message.session
-                if isinstance(message, Reset):
-                    if kind != "synthetic" and any(s.active and s is not session for s in sessions.values()):
-                        raise ValueError("The simulator is in use in another tab.")
-                    if session is None:
-                        session = sessions[client] = GameSession(factory(), kind, now)
-                if session is not None:
-                    reply = session.receive(message, now)
-                    if reply is not None:
-                        replies.append(reply)
-            except (ValueError, RuntimeError) as error:
-                replies.append({"type": "error", "session": number, "message": str(error)})
-        if session is not None:
-            session.last_poll = now
-            if session.latest is not None:
+    async def deliver(socket, session):
+        """Push each new pose. A slow connection skips to the latest one."""
+        with suppress(ConnectionError):
+            while True:
+                await session.changed.wait()
+                session.changed.clear()
                 latest = session.latest
+                if latest is None:
+                    continue
                 if session.goal_error and latest["type"] == "pose":
                     latest = {**latest, "goalError": session.goal_error}
                     session.goal_error = None
-                replies.append(latest)
-        return web.json_response(replies, dumps=lambda data: json.dumps(data, allow_nan=False))
+                await socket.send_str(json.dumps(latest, allow_nan=False))
+
+    async def play(request):
+        # Browsers let any website open a WebSocket to this computer.
+        origin = request.headers.get("Origin")
+        if origin is not None and urlsplit(origin).netloc != request.host:
+            raise web.HTTPForbidden()
+        socket = web.WebSocketResponse(heartbeat=10, max_msg_size=8192)
+        await socket.prepare(request)
+        sockets.add(socket)
+        session = delivery = None
+        try:
+            await socket.send_json({"type": "controller", "controller": kind})
+            async for frame in socket:
+                number = None
+                try:
+                    raw = json.loads(frame.data)
+                    if raw == {"type": "ping"}:
+                        await socket.send_json({"type": "pong"})
+                        continue
+                    message = parse_message(raw)
+                    number = message.session
+                    now = asyncio.get_running_loop().time()
+                    if isinstance(message, Reset):
+                        if kind != "synthetic" and any(s.active and s is not session for s in sessions):
+                            raise ValueError("The simulator is in use in another tab.")
+                        if session is None:
+                            session = GameSession(factory(), kind, now)
+                            sessions.add(session)
+                            delivery = asyncio.create_task(deliver(socket, session))
+                    if session is not None:
+                        reply = session.receive(message, now)
+                        if reply is not None:
+                            await socket.send_json(reply)
+                except (ValueError, TypeError, RuntimeError) as error:
+                    await socket.send_json({"type": "error", "session": number, "message": str(error)})
+        except ConnectionError:
+            pass
+        finally:
+            sockets.discard(socket)
+            sessions.discard(session)
+            if delivery is not None:
+                delivery.cancel()
+        return socket
+
+    async def close_sockets(_app):
+        # Open tabs would otherwise hold up shutdown.
+        for socket in list(sockets):
+            await socket.close()
 
     async def index(_request):
         return web.FileResponse(build / "index.html", headers={"Cache-Control": "no-cache"})
 
     app.cleanup_ctx.append(simulate)
-    app.router.add_get(API, status)
-    app.router.add_post(API, exchange)
+    app.on_shutdown.append(close_sockets)
+    app.router.add_get(API, play)
     app.router.add_get("/", index)
     app.router.add_static("/", build)
     return app

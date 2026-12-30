@@ -1,6 +1,6 @@
 import { headingOf } from '../character/pose.js';
 
-const METRIC_LABELS = { rtt: 'HTTP round trip', poseIntervals: 'Pose delivery interval' };
+const METRIC_LABELS = { rtt: 'Round trip', poseIntervals: 'Pose delivery interval' };
 const CONTROLLER_NAMES = {
   LOCAL: 'Keyboard',
   SYNTHETIC: 'Synthetic',

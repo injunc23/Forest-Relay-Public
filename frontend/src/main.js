@@ -124,7 +124,7 @@ function launch() {
   client.addEventListener('status', () => {
     el('physics-control').hidden = client.status !== 'CONNECTED' || !hasWaypoints();
   });
-  window.addEventListener('pagehide', () => client.release());
+  window.addEventListener('pagehide', () => client.disconnect());
   window.addEventListener('pageshow', () => client.connect());
 
   function cancelRoute(message) {
