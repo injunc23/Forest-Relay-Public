@@ -1,5 +1,7 @@
 """Capture the fixed-size, single-player GPC target policy for CUDA replay."""
 
+import logging
+
 import torch
 from protomotions.agents.common.autoregressive import _top_p_keep_mask
 
@@ -8,6 +10,15 @@ class WaypointPolicy:
     @torch.no_grad()
     def __init__(self, actor, observations, *, cache_attention=False):
         self.cached_priors = None
+        self.paired = None
+        if not cache_attention:
+            from controllers.paired_prior import PairedPrior
+
+            wrapped = actor.prior_with_peft
+            try:
+                self.paired = PairedPrior(wrapped.base_prior, wrapped.reference_prior)
+            except RuntimeError as error:
+                logging.getLogger(__name__).warning("Running the prior and its reference separately: %s", error)
         if cache_attention:
             from controllers.cached_attention import CachedPrior
 
@@ -38,10 +49,14 @@ class WaypointPolicy:
             cached, cached_reference = self.cached_priors
             cache = cached.begin(context, kwargs["task_c"])
             reference_cache = cached_reference.begin(reference_context, reference_kwargs["task_c"])
+        elif self.paired is not None:
+            state = self.paired.begin(context, kwargs["task_c"], reference_context, reference_kwargs["task_c"])
         token = None
         tokens = None
         for position in range(prior.num_tokens):
-            if self.cached_priors is None:
+            if self.paired is not None:
+                logits, reference_logits = self.paired.next_logits(token, position, state)
+            elif self.cached_priors is None:
                 logits = prior.next_logits_from_context(context, tokens, transformer_kwargs=kwargs)
                 reference_logits = reference.next_logits_from_context(
                     reference_context, tokens, transformer_kwargs=reference_kwargs,
