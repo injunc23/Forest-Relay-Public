@@ -149,4 +149,4 @@ See the [controller protocol](shared/protocol.md) for request and pose formats.
 
 ## Credits
 
-Forest Relay was built as a CS174A team project. 
+Forest Relay was built as a CS174A course project. 
